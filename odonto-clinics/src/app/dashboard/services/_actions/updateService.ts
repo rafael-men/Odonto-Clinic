@@ -1,7 +1,7 @@
 'use server';
 
 import z from "zod";
-import {auth} from "@/lib/auth";
+import { getClinicaId } from "@/lib/guard/auth-guard";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { isOwnedProfessional } from "@/lib/professional-ownership";
@@ -17,9 +17,9 @@ const formSchema = z.object({
 type FormSchemaType = z.infer<typeof formSchema>;
 
 export async function updateService(formData: FormSchemaType) {
-    const session = await auth();
+    const clinicaId = await getClinicaId();
 
-    if(!session?.user?.id) {
+    if(!clinicaId) {
         return { success: false, error: "Usuário não autenticado" };
     }
 
@@ -29,7 +29,7 @@ export async function updateService(formData: FormSchemaType) {
         return { success: false, error: "Dados inválidos" };
     }
 
-    if (!(await isOwnedProfessional(schema.data.professionalId, session.user.id))) {
+    if (!(await isOwnedProfessional(schema.data.professionalId, clinicaId))) {
         return { success: false, error: "Profissional inválido para esta clínica." };
     }
 
@@ -37,7 +37,7 @@ export async function updateService(formData: FormSchemaType) {
         const service = await prisma.service.update({
             where: {
                 id: schema.data.serviceId,
-                userId: session.user.id
+                userId: clinicaId
             },
             data: {
                 name: schema.data.name,

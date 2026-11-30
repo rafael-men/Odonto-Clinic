@@ -1,12 +1,12 @@
 'use server';
 
-import { auth } from "@/lib/auth";
+import { getClinicaId } from "@/lib/guard/auth-guard";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
 export async function createReminder(description: string) {
-    const session = await auth();
-    if (!session?.user?.id) return { error: 'Não autorizado' };
+    const clinicaId = await getClinicaId();
+    if (!clinicaId) return { error: 'Não autorizado' };
 
     if (!description?.trim()) return { error: 'Descrição obrigatória' };
 
@@ -14,7 +14,7 @@ export async function createReminder(description: string) {
         await prisma.reminder.create({
             data: {
                 description: description.trim(),
-                userId: session.user.id,
+                userId: clinicaId,
             },
         });
         revalidatePath('/dashboard');

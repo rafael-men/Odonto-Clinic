@@ -1,18 +1,18 @@
 'use server'
 
-import { auth } from "@/lib/auth";
+import { getClinicaId } from "@/lib/guard/auth-guard";
 import prisma from "@/lib/prisma";
 
 export async function updateProfileImage(base64Image: string) {
-    const session = await auth();
+    const clinicaId = await getClinicaId();
 
-    if (!session?.user?.id) {
+    if (!clinicaId) {
         return { error: 'Usuário não identificado' };
     }
 
     try {
         await prisma.user.update({
-            where: { id: session.user.id },
+            where: { id: clinicaId },
             data: { image: base64Image },
         });
 
