@@ -9,6 +9,9 @@ applications:
             - npx prisma generate
         build:
           commands:
+            # Grava as variáveis do Amplify em .env.production para o servidor do SSR
+            # lê-las em runtime. O arquivo está no .gitignore (regra .env*).
+            - env | grep -E '^(DATABASE_URL|AUTH_SECRET|AUTH_GOOGLE_ID|AUTH_GOOGLE_SECRET|RESEND_API_KEY|EMAIL_FROM|NEXT_PUBLIC_URL)=' | sed -E 's/^([^=]+)=(.*)$/\1="\2"/' > .env.production
             - npm run build
       artifacts:
         baseDirectory: .next
