@@ -1,10 +1,11 @@
 'use server';
 
 import z from "zod";
-import {auth} from "@/lib/auth";
+// import { getClinicaId } from "@/lib/auth-guards";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { isOwnedProfessional } from "@/lib/professional-ownership";
+import { getClinicaId } from "@/lib/guard/auth-guard";
 
 const formSchema = z.object({
     name: z.string().min(1, {message: "O nome do serviço é obrigatório"}),
@@ -16,9 +17,9 @@ const formSchema = z.object({
 type FormSchemaType = z.infer<typeof formSchema>;
 
 export async function createService(formData: FormSchemaType) {
-    const session = await auth();
+    const clinicaId = await getClinicaId();
 
-    if(!session?.user?.id) {
+    if(!clinicaId) {
         return { success: false, error: "Usuário não autenticado" };
     }
 
@@ -28,7 +29,7 @@ export async function createService(formData: FormSchemaType) {
         return { success: false, error: "Dados inválidos" };
     }
 
-    if (!(await isOwnedProfessional(schema.data.professionalId, session.user.id))) {
+    if (!(await isOwnedProfessional(schema.data.professionalId, clinicaId))) {
         return { success: false, error: "Profissional inválido para esta clínica." };
     }
 
@@ -38,7 +39,7 @@ export async function createService(formData: FormSchemaType) {
                 name: schema.data.name,
                 price: schema.data.price,
                 duration: schema.data.duration,
-                userId: session.user.id,
+                userId: clinicaId,
                 professionalId: schema.data.professionalId || null,
             }
         })
