@@ -25,5 +25,5 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
-            -Dsonar.projectKey=SEU-USUARIO_NOME-DO-REPO
-            -Dsonar.organization=SEU-USUARIO
+            -Dsonar.projectKey=rafael-men_Odonto-Clinic
+            -Dsonar.organization=rafael-men
