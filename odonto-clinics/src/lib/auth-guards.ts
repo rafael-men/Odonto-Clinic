@@ -10,12 +10,10 @@ export type PatientSession = {
     phone: string | null;
 };
 
-/** Id da clínica logada. Lança AuthorizationError se não houver sessão. Use em pages e DALs. */
 export async function requireClinica(): Promise<string> {
     return requireSessionUserId();
 }
 
-/** Id da clínica logada, ou null. Use em actions que devolvem { error }. */
 export async function getClinicaId(): Promise<string | null> {
     try {
         return await requireClinica();
@@ -25,14 +23,12 @@ export async function getClinicaId(): Promise<string | null> {
     }
 }
 
-/** Paciente logado. Lança AuthorizationError se o cookie for inválido ou a conta não existir. */
 export async function requirePatient(): Promise<PatientSession> {
     const patient = await getPatient();
     if (!patient) throw new AuthorizationError("UNAUTHENTICATED");
     return patient;
 }
 
-/** Paciente logado, ou null. Confere a assinatura do cookie e a impressão digital da conta. */
 export async function getPatient(): Promise<PatientSession | null> {
     const cookieStore = await cookies();
     const raw = cookieStore.get(COOKIE_NAME)?.value;
