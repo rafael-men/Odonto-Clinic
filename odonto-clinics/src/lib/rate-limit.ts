@@ -3,9 +3,9 @@ import prisma from './prisma';
 
 
 export async function getClientIp(): Promise<String> {
-   const h = await headers();
-   const forwarded = h.get('x-forwarded-for');
-   return forwarded?.split(",")[0]?.trim() || h.get("x-real-ip") || 'unknown';
+  const h = await headers();
+  const forwarded = h.get('x-forwarded-for');
+  return forwarded?.split(",")[0]?.trim() || h.get("x-real-ip") || 'unknown';
 }
 
 
@@ -55,6 +55,19 @@ export async function enforceRateLimit(rules: RateLimitRule[]) {
 
 export async function resetRateLimit(key: string) {
   await prisma.rateLimit.deleteMany({ where: { key } });
+}
+
+//leitura sem incremento
+export async function peekRateLimit(rules: RateLimitRule[]): Promise<{ blocked: boolean; retryAfterSeconds: number }> {
+  for (const rule of rules) {
+    const row = await prisma.rateLimit.findUnique({ where: { key: rule.key } });
+    if (!row) continue;
+    const msLeft = row.resetAt.getTime() - Date.now();
+    if (row.count >= rule.limit && msLeft > 0) {
+      return { blocked: true, retryAfterSeconds: Math.max(0, Math.ceil(msLeft / 1000)) };
+    }
+  }
+  return { blocked: false, retryAfterSeconds: 0 };
 }
 
 export function tooManyAttemptsMessage(retryAfterSeconds: number) {
