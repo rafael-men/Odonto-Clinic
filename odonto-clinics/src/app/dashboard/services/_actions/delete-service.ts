@@ -1,7 +1,7 @@
 'use server';
 
 import z from "zod";
-import {auth} from "@/lib/auth";
+import { getClinicaId } from "@/lib/guard/auth-guard";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
@@ -13,9 +13,9 @@ type FormSchemaType = z.infer<typeof formSchema>;
 
 export async function deleteService(formData: FormSchemaType) {
 
-    const session = await auth();
+    const clinicaId = await getClinicaId();
 
-    if(!session?.user?.id) {
+    if(!clinicaId) {
         return { success: false, error: "Erro ao deletar serviço" };
     }
 
@@ -29,7 +29,7 @@ export async function deleteService(formData: FormSchemaType) {
         const service = await prisma.service.update({
             where: {
                 id: formData.serviceId,
-                userId: session.user.id
+                userId: clinicaId
             },
             data: {
                 status: false

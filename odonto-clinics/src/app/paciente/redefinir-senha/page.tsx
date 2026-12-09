@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,6 +117,9 @@ function NewPasswordForm({ token }: { token: string }) {
     const [error, setError] = useState('');
     const { addToast } = useToast();
     const router = useRouter();
+    useEffect(() => {
+        window.history.replaceState(null, '', '/paciente/redefinir-senha')
+    },[])
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();

@@ -41,11 +41,16 @@ model Appointments {
    serviceId String
    userId String
 
+   doctorAccountId String?
+   doctorAccount   DoctorAccount? @relation(fields: [doctorAccountId], references: [id], onDelete: Restrict)
+
    service Service @relation(fields: [serviceId],references: [id])
    user User @relation(fields: [userId],references: [id])
 
    createdAt DateTime @default(now())
    updatedAt DateTime @updatedAt
+
+   @@index([doctorAccountId, AppointmentDate])
 }
 
 model Reminder {
@@ -73,7 +78,12 @@ model Service {
   professionalId String?
   professional   Professional? @relation(fields: [professionalId], references: [id], onDelete: SetNull)
 
+  doctorAccountId String?
+  doctorAccount   DoctorAccount? @relation(fields: [doctorAccountId], references: [id], onDelete: Restrict)
+
   appointments Appointments[]
+
+  @@unique([doctorAccountId, name])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -118,6 +128,8 @@ model User {
   reminder      Reminder[]
   appointments  Appointments[]
   professionals Professional[]
+  doctorAccounts  DoctorAccount[]
+  doctorAuditLogs DoctorAuditLog[]
  
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -181,4 +193,53 @@ model RateLimit {
   key String @id
   count Int
   resetAt DateTime
+}
+
+model DoctorAccount {
+  id             String  @id @default(cuid())
+  matricula      String  @unique            // digits only, 4 to 20 characters, unique on the whole platform
+  name           String
+  passwordHash   String?                    // null after removal
+  status         String  @default("ACTIVE") // ACTIVE | REMOVED
+  sessionVersion Int     @default(0)        // incremented on regeneration and removal, not on logout
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  services     Service[]
+  availability DoctorAvailability[]
+  appointments Appointments[]
+  auditLogs    DoctorAuditLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model DoctorAvailability {
+  id              String   @id @default(uuid())
+  date            DateTime @db.Date          // calendar date, no time zone
+  time            String                     // "HH:mm", always one of User.times when written
+  doctorAccountId String
+  doctor          DoctorAccount @relation(fields: [doctorAccountId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@unique([doctorAccountId, date, time])
+}
+
+model DoctorAuditLog {
+  id              String   @id @default(uuid())
+  action          String   // AVAILABILITY_ADDED | AVAILABILITY_REMOVED | SERVICE_CREATED | SERVICE_UPDATED | SERVICE_DEACTIVATED
+  targetId        String?  // id of the availability row or service. Null for clinic-hours summary rows. No names, prices or patient data.
+
+  userId          String   // the clinic, for scoped reads
+  user            User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  doctorAccountId String
+  doctor          DoctorAccount @relation(fields: [doctorAccountId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())  // date and time of the action (Req 11.1)
+
+  @@index([userId, createdAt])
 }

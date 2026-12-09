@@ -1,0 +1,19 @@
+# Dependências e builds locais: são recriados dentro da imagem.
+node_modules
+.next
+src/generated
+coverage
+
+# Segredos: nunca entram na imagem.
+.env
+.env.*
+
+# Arquivos que não são necessários para rodar a aplicação.
+.git
+.github
+.kiro
+tests
+jest-*.json
+*.log
+Dockerfile
+.dockerignore

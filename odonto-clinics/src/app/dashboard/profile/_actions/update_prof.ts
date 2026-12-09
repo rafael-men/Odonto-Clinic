@@ -1,6 +1,6 @@
 'use server'
 
-import { auth } from "@/lib/auth";
+import { getClinicaId } from "@/lib/guard/auth-guard";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
 
@@ -16,10 +16,10 @@ const formSchema = z.object({
 type FormSchemaType = z.infer<typeof formSchema>;
 
 export async function updateProfile(data: FormSchemaType) {
-    const session = await auth();
+    const clinicaId = await getClinicaId();
 
 
-    if (!session?.user?.id) {
+    if (!clinicaId) {
         return { error: 'Usuário não identificado' };
     }
 
@@ -33,7 +33,7 @@ export async function updateProfile(data: FormSchemaType) {
 
     try {
         await prisma.user.update({
-            where: { id: session.user.id },
+            where: { id: clinicaId },
             data: {
                 name: schema.data.name,
                 address: schema.data.address,

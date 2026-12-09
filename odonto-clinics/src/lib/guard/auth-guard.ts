@@ -1,0 +1,56 @@
+import { cookies } from "next/headers";
+import prisma from "@/lib/prisma";
+import { AuthorizationError, requireSessionUserId } from "@/lib/authorization";
+import { COOKIE_NAME, patientFingerprint, readPatientCookieValue } from "@/lib/patient-session";
+
+export type PatientSession = {
+    id: string;
+    name: string;
+    email: string;
+    phone: string | null;
+};
+
+
+export async function requireClinica(): Promise<string> {
+    return requireSessionUserId();
+}
+
+export async function getClinicaId(): Promise<string | null> {
+    try {
+        return await requireClinica();
+    } catch (err) {
+        if (err instanceof AuthorizationError) return null;
+        throw err;
+    }
+}
+
+export async function requirePatient(): Promise<PatientSession> {
+    const patient = await getPatient();
+    if (!patient) throw new AuthorizationError("UNAUTHENTICATED");
+    return patient;
+}
+
+
+export async function getPatient(): Promise<PatientSession | null> {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(COOKIE_NAME)?.value;
+    if (!raw) return null;
+
+    const session = readPatientCookieValue(raw);
+    if (!session) return null;
+
+    const patient = await prisma.patient.findUnique({
+        where: { id: session.id },
+        select: { id: true, name: true, email: true, phone: true, password: true, googleId: true },
+    });
+
+
+    if (!patient || patientFingerprint(patient) !== session.fp) return null;
+
+    return {
+        id: patient.id,
+        name: patient.name,
+        email: patient.email,
+        phone: patient.phone,
+    };
+}

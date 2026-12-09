@@ -1,6 +1,6 @@
 'use server'
 
-import { auth } from "@/lib/auth";
+import { getClinicaId } from "@/lib/guard/auth-guard";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
 
@@ -17,9 +17,9 @@ export async function cancelAppointment(formData: FormSchema) {
         return { error: schema.error.issues[0]?.message };
     }
 
-    const session = await auth();
+    const clinicaId = await getClinicaId();
 
-    if (!session?.user?.id) {
+    if (!clinicaId) {
         return { error: "Usuário não autenticado" };
     }
 
@@ -29,7 +29,7 @@ export async function cancelAppointment(formData: FormSchema) {
         const result = await prisma.appointments.updateMany({
             where: {
                 id: schema.data.appointmentId,
-                userId: session.user.id,
+                userId: clinicaId,
                 status: { not: "cancelled" },
             },
             data: { status: "cancelled" },

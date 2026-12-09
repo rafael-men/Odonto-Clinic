@@ -1,0 +1,11 @@
+PASS tests/utils/date-key.test.ts
+  toDateKey
+    √ mantém o dia escolhido quando a hora é depois de 21h em Brasília (6 ms)
+    √ mantém o dia nos limites da meia-noite (1 ms)
+    √ preenche mês e dia com zero à esquerda (6 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       3 passed, 3 total
+Snapshots:   0 total
+Time:        8.842 s
+Ran all test suites matching tests/utils/date-key.test.ts.

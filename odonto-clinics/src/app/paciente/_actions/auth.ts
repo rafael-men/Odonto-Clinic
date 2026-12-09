@@ -12,6 +12,7 @@ import {
     patientFingerprint,
     readPatientCookieValue,
 } from "@/lib/patient-session";
+import { getPatient } from "@/lib/guard/auth-guard";
 
 type PatientAuthRecord = {
     id: string;
@@ -20,12 +21,7 @@ type PatientAuthRecord = {
 };
 
 async function setPatientSession(patient: PatientAuthRecord) {
-    const cookieStore = await cookies();
-    cookieStore.set(
-        COOKIE_NAME,
-        createPatientCookieValue(patient.id, patientFingerprint(patient)),
-        patientCookieOptions,
-    );
+    return getPatient()
 }
 
 export async function registerPatient(data: {
@@ -41,7 +37,11 @@ export async function registerPatient(data: {
     if (blocked) return { error: tooManyAttemptsMessage(blocked.retryAfterSeconds) };
 
     const existing = await prisma.patient.findUnique({ where: { email: data.email } });
-    if (existing) return { error: "Email já cadastrado." };
+    if (existing) {
+        return {
+            error: "Não foi possível concluir o cadastro. Se você possui conta, faça o login"
+        }
+    }
 
     const hashed = await bcrypt.hash(data.password, 10);
     const patient = await prisma.patient.create({
@@ -65,7 +65,7 @@ export async function loginPatient(data: { email: string; password: string }) {
 
     const patient = await prisma.patient.findUnique({ where: { email: data.email } });
 
-    // Conta criada só com Google não tem senha. A mensagem é a mesma de senha errada.
+    //conta criada só com Google não tem senha.
     if (!patient || !patient.password) return { error: "Email ou senha inválidos." };
 
     const valid = await bcrypt.compare(data.password, patient.password);
@@ -96,7 +96,7 @@ export async function getPatientSession() {
         select: { id: true, name: true, email: true, phone: true, password: true, googleId: true },
     });
 
-    // password e googleId só entram na comparação. Não são devolvidos.
+    // password e googleId só entram na comparação.
     if (!patient || patientFingerprint(patient) !== session.fp) return null;
 
     return {
