@@ -1,6 +1,6 @@
 {
   "name": "odonto-clinics-saas-application",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
@@ -8,7 +8,6 @@
     "start": "next start",
     "postinstall": "prisma generate",
     "test": "jest",
-    "test coverage": "jest --coverage",
     "prisma generate": "npx prisma generate"
   },
   "dependencies": {
