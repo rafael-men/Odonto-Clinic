@@ -3,14 +3,15 @@
 import prisma from "@/lib/prisma";
 import { requireOwnUserId } from "@/lib/authorization";
 
-export async function getServices({userId}: {userId: string}) {
+export async function getServices({ userId }: { userId: string }) {
     const ownerId = await requireOwnUserId(userId);
 
     try {
         const services = await prisma.service.findMany({
             where: {
                 userId: ownerId,
-                status: true
+                status: true,
+                doctorAccountId: null
             },
             include: {
                 professional: true,

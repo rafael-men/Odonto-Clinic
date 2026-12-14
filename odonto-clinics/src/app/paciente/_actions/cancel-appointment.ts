@@ -6,6 +6,9 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { getPatientSession } from "./auth";
 
+
+const CLINIC_UTC_OFFSET = "-03:00";
+
 export async function cancelAppointment(appointmentId: string) {
     const patient = await getPatientSession();
     if (!patient) {
@@ -25,26 +28,27 @@ export async function cancelAppointment(appointmentId: string) {
         return { error: "Esta consulta já foi cancelada." };
     }
 
-    const [h, m] = appointment.time.split(':').map(Number);
+   
     const date = appointment.AppointmentDate;
-    const appointmentDateTime = new Date(
-        date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), h, m, 0, 0
-    );
+    const day = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+    const appointmentStart = new Date(`${day}T${appointment.time}:00${CLINIC_UTC_OFFSET}`);
 
-    const now = new Date();
-    const diffMs = appointmentDateTime.getTime() - now.getTime();
-    const diffMinutes = diffMs / (1000 * 60);
-
-    if (diffMinutes < 30) {
+    const diffMinutes = (appointmentStart.getTime() - Date.now()) / (1000 * 60);
+    if (Number.isNaN(diffMinutes) || diffMinutes < 30) {
         return { error: "Só é possível cancelar com pelo menos 30 minutos de antecedência." };
     }
 
-    await prisma.appointments.update({
-        where: { id: appointmentId },
+  
+    const result = await prisma.appointments.updateMany({
+        where: { id: appointmentId, email: patient.email, status: { not: 'cancelled' } },
         data: { status: 'cancelled' },
     });
 
-    sendCancellationEmail({
+    if (result.count === 0) {
+        return { error: "Esta consulta já foi cancelada." };
+    }
+
+    void sendCancellationEmail({
         patientName: appointment.name,
         patientEmail: appointment.email,
         clinicName: appointment.user?.name || 'Clínica',

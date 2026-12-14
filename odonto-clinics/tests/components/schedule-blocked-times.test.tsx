@@ -19,7 +19,6 @@ jest.mock("../../src/app/clinica/[id]/_components/datePicker", () => ({
   DateTimePicker: () => null,
 }));
 
-
 jest.mock("@/components/ui/select", () => {
   const React = require("react");
   return {
@@ -36,6 +35,8 @@ jest.mock("@/components/ui/select", () => {
     SelectTrigger: () => null,
     SelectValue: () => null,
     SelectContent: ({ children }: any) => children,
+    SelectGroup: ({ children }: any) => children,
+    SelectLabel: () => null,
     SelectItem: ({ value, children }: any) =>
       React.createElement("option", { value }, children),
   };
@@ -55,11 +56,7 @@ const clinica = {
       duration: 30,
       price: 5000,
       status: true,
-      userId: "c1",
-      professionalId: null,
-      professional: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      doctorAccount: { id: "d1", name: "Dra. Ana" },
     },
   ],
 } as any;
@@ -98,45 +95,51 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe("ScheduleContent: horários bloqueados", () => {
-  it("pede os horários do dia local, mesmo depois de 21h em Brasília", async () => {
+describe("ScheduleContent: horários do médico", () => {
+  it("pede os horários do médico para o serviço e o dia escolhidos", async () => {
     jest.setSystemTime(new Date(2026, 10, 23, 23, 30));
-    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, []));
-
-    render(<ScheduleContent clinica={clinica} patient={null} />);
-
-    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
-    const url = (global.fetch as jest.Mock).mock.calls[0][0] as string;
-    expect(url).toContain("date=2026-11-23");
-  });
-
-  it("desabilita os horários ocupados e mantém os demais livres", async () => {
-    jest.setSystemTime(new Date(2026, 10, 23, 8, 0));
-    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, ["09:00"]));
+    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, { slots: [], reason: "NO_AVAILABILITY" }));
 
     render(<ScheduleContent clinica={clinica} patient={null} />);
     chooseService();
 
-    const occupied = await screen.findByRole("button", { name: "09:00" });
-    const free = screen.getByRole("button", { name: "10:00" });
+    await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+    const url = (global.fetch as jest.Mock).mock.calls[0][0] as string;
+    expect(url.startsWith("/api/schedule/doctor-slots?")).toBe(true);
+    expect(url).toContain("serviceId=s1");
+    expect(url).toContain("date=2026-11-23");
+  });
 
-    expect((occupied as HTMLButtonElement).disabled).toBe(true);
-    expect((free as HTMLButtonElement).disabled).toBe(false);
+  it("mostra só os horários que o servidor devolve", async () => {
+    jest.setSystemTime(new Date(2026, 10, 23, 8, 0));
+    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, { slots: ["10:00"], reason: null }));
+
+    render(<ScheduleContent clinica={clinica} patient={null} />);
+    chooseService();
+
+    expect(await screen.findByRole("button", { name: "10:00" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "09:00" })).toBeNull();
+  });
+
+  it("mostra mensagem quando não há horários devolvidos", async () => {
+    jest.setSystemTime(new Date(2026, 10, 23, 8, 0));
+    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(200, { slots: [], reason: "NO_AVAILABILITY" }));
+
+    render(<ScheduleContent clinica={clinica} patient={null} />);
+    chooseService();
+
+    expect(await screen.findByText("Sem horários disponíveis nesta data")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "09:00" })).toBeNull();
   });
 
   it("não libera horários quando o servidor responde com erro", async () => {
     jest.setSystemTime(new Date(2026, 10, 23, 8, 0));
-    (global.fetch as jest.Mock).mockResolvedValue(
-      jsonResponse(500, { error: "Erro interno" }),
-    );
+    (global.fetch as jest.Mock).mockResolvedValue(jsonResponse(500, { error: "Erro interno" }));
 
     render(<ScheduleContent clinica={clinica} patient={null} />);
     chooseService();
 
-    expect(
-      await screen.findByText("Nenhum horário disponível para esta data"),
-    ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "09:00" })).toBeNull();
+    expect(await screen.findByText("Sem horários disponíveis nesta data")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "10:00" })).toBeNull();
   });
 
@@ -147,9 +150,7 @@ describe("ScheduleContent: horários bloqueados", () => {
     render(<ScheduleContent clinica={clinica} patient={null} />);
     chooseService();
 
-    expect(
-      await screen.findByText("Nenhum horário disponível para esta data"),
-    ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "09:00" })).toBeNull();
+    expect(await screen.findByText("Sem horários disponíveis nesta data")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "10:00" })).toBeNull();
   });
 });

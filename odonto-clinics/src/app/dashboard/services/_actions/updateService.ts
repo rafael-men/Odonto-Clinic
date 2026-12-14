@@ -5,11 +5,12 @@ import { getClinicaId } from "@/lib/guard/auth-guard";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { isOwnedProfessional } from "@/lib/professional-ownership";
+import { Prisma } from "@/generated/prisma/client";
 
 const formSchema = z.object({
-    serviceId: z.string().min(1, {message: "ID do serviço é obrigatório"}),
-    name: z.string().min(1, {message: "O nome do serviço é obrigatório"}),
-    price: z.number().min(1, {message: "O valor do serviço é obrigatório"}),
+    serviceId: z.string().min(1, { message: "ID do serviço é obrigatório" }),
+    name: z.string().min(1, { message: "O nome do serviço é obrigatório" }),
+    price: z.number().min(1, { message: "O valor do serviço é obrigatório" }),
     duration: z.number(),
     professionalId: z.string().optional(),
 })
@@ -19,13 +20,13 @@ type FormSchemaType = z.infer<typeof formSchema>;
 export async function updateService(formData: FormSchemaType) {
     const clinicaId = await getClinicaId();
 
-    if(!clinicaId) {
+    if (!clinicaId) {
         return { success: false, error: "Usuário não autenticado" };
     }
 
     const schema = formSchema.safeParse(formData);
 
-    if(!schema.success) {
+    if (!schema.success) {
         return { success: false, error: "Dados inválidos" };
     }
 
@@ -37,7 +38,8 @@ export async function updateService(formData: FormSchemaType) {
         const service = await prisma.service.update({
             where: {
                 id: schema.data.serviceId,
-                userId: clinicaId
+                userId: clinicaId,
+                doctorAccountId: null
             },
             data: {
                 name: schema.data.name,
@@ -55,7 +57,10 @@ export async function updateService(formData: FormSchemaType) {
             data: service
         }
     }
-    catch {
+    catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            return { success: false, error: "Serviço não encontrado" };
+        }
         return {
             success: false,
             error: "Erro ao atualizar serviço. Tente novamente."

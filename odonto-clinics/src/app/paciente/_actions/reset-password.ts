@@ -42,7 +42,7 @@ export async function requestPasswordReset(email: string) {
         await prisma.passwordResetToken.create({
             data: { email: normalized, token: hashToken(token), expiresAt },
         });
-        sendPasswordResetEmail(normalized, patient.name, token);
+        void sendPasswordResetEmail(normalized, patient.name, token);
 
         return { success: true };
     } catch {

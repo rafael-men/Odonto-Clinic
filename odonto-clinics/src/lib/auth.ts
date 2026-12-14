@@ -31,7 +31,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     return null;
                 }
 
-                // busca usuário e usa a autorização do rate-limit com base no email
+              
                 const user = await prisma.user.findUnique({
                     where: {email: credentials.email as string}
                 })
@@ -70,8 +70,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             });
             user.id = created.id;
         } else {
-            // Conta com senha que nunca foi verificada: a senha é removida ao vincular.
-            // Quem criou a conta com esse e-mail perde o acesso por senha.
+        
             const data: { password?: null; emailVerified?: Date } = {};
             if (existing.password) data.password = null;
             if (!existing.emailVerified) data.emailVerified = new Date();

@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 
-// Dados necessários para a página pública de agendamento. Sem password, cpf nem e-mail.
+
+// Só serviços de médico ativo. O médico expõe apenas id e nome.
 export const clinicScheduleSelect = {
     id: true,
     name: true,
@@ -9,14 +10,18 @@ export const clinicScheduleSelect = {
     status: true,
     times: true,
     services: {
-        where: { status: true },
+        where: {
+            status: true,
+            doctorAccountId: { not: null },
+            doctorAccount: { is: { status: "ACTIVE" } },
+        },
         select: {
             id: true,
             name: true,
             price: true,
             duration: true,
-            professional: {
-                select: { id: true, name: true, photo: true },
+            doctorAccount: {
+                select: { id: true, name: true },
             },
         },
     },
