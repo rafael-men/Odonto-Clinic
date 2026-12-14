@@ -18,7 +18,7 @@ Plataforma SaaS para gerenciamento de clinicas odontologicas. Permite que clinic
 ## Arquitetura do Sistema 
 ---
 
-[![Architecture diagram of rafael-men/odonto-clinic](https://gitdiagram.com/rafael-men/odonto-clinic/diagram.png)](https://gitdiagram.com/rafael-men/odonto-clinic?utm_source=readme&utm_medium=picture)
+<img width="7812" height="4492" alt="rafael-men-Odonto-Clinic-diagram" src="https://github.com/user-attachments/assets/004f4bc8-94d7-493c-b3e9-d6fb83d1019c" />
 
 ---
 
