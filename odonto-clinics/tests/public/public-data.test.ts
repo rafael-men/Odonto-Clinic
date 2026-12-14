@@ -56,3 +56,23 @@ describe("getInfoSchedule", () => {
         expect(db.findFirst).not.toHaveBeenCalled();
     });
 });
+
+describe("clinicScheduleSelect: filtro de serviços (Property 7)", () => {
+    const services = clinicScheduleSelect.services;
+
+    it("lista só serviços ativos, com médico vinculado e médico ACTIVE", () => {
+        expect(services.where).toEqual({
+            status: true,
+            doctorAccountId: { not: null },
+            doctorAccount: { is: { status: "ACTIVE" } },
+        });
+    });
+
+    it("não seleciona professional no serviço", () => {
+        expect(Object.keys(services.select)).not.toContain("professional");
+    });
+
+    it("expõe só id e nome do médico", () => {
+        expect(Object.keys(services.select.doctorAccount.select)).toEqual(["id", "name"]);
+    });
+});

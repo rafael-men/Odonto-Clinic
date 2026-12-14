@@ -12,7 +12,6 @@ import {
     patientFingerprint,
     readPatientCookieValue,
 } from "@/lib/patient-session";
-import { getPatient } from "@/lib/guard/auth-guard";
 
 type PatientAuthRecord = {
     id: string;
@@ -21,7 +20,12 @@ type PatientAuthRecord = {
 };
 
 async function setPatientSession(patient: PatientAuthRecord) {
-    return getPatient()
+    const cookieStore = await cookies();
+    cookieStore.set(
+        COOKIE_NAME,
+        createPatientCookieValue(patient.id, patientFingerprint(patient)),
+        patientCookieOptions,
+    );
 }
 
 export async function registerPatient(data: {

@@ -2,7 +2,7 @@ import { Resend } from 'resend';
 
 const FROM_NAME = 'OdontoClinic';
 
-/** Escapa valores vindos de usuários antes de inseri-los no HTML do e-mail. */
+
 function escapeHtml(value: string): string {
     return value
         .replace(/&/g, '&amp;')
@@ -12,11 +12,7 @@ function escapeHtml(value: string): string {
         .replace(/'/g, '&#39;');
 }
 
-/**
- * Envia um e-mail pelo Resend. Retorna false em caso de falha e registra o motivo no log.
- * O cliente é criado aqui, e não na importação, para que a ausência de RESEND_API_KEY
- * não quebre o build ou a inicialização da aplicação.
- */
+
 async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
     const apiKey = process.env.RESEND_API_KEY;
     const from = process.env.EMAIL_FROM;

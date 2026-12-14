@@ -79,7 +79,7 @@ describe("updateService e professionalId", () => {
 
         expect(result.success).toBe(true);
         expect(db.service.update).toHaveBeenCalledWith(
-            expect.objectContaining({ where: { id: "s1", userId: "A" } }),
+            expect.objectContaining({ where: { id: "s1", userId: "A", doctorAccountId: null } }),
         );
     });
 });
