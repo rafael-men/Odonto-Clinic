@@ -15,6 +15,14 @@ Plataforma SaaS para gerenciamento de clinicas odontologicas. Permite que clinic
 - **Resend** para envio de emails transacionais
 - **TypeScript**
 
+## Arquitetura do Sistema 
+---
+
+[![Architecture diagram of rafael-men/odonto-clinic](https://gitdiagram.com/rafael-men/odonto-clinic/diagram.png)](https://gitdiagram.com/rafael-men/odonto-clinic?utm_source=readme&utm_medium=picture)
+
+---
+
+
 ## Funcionalidades
 
 ### Pagina Publica
