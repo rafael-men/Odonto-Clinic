@@ -43,11 +43,11 @@ function isUniqueViolation(err: unknown): boolean {
     return typeof err === "object" && err !== null && "code" in err && err.code === "P2002";
 }
 
-// Roda a escrita numa transação só. Recusa quando a clínica está inativa e grava a auditoria
-// junto com a mudança, para que uma falha reverta as duas.
+
 async function runServiceWrite(
     session: DoctorSession,
     work: (tx: Prisma.TransactionClient) => Promise<WriteOutcome>,
+    { requireActiveClinic = true }: { requireActiveClinic?: boolean } = {},
 ): Promise<DoctorServiceResult> {
     try {
         const outcome = await prisma.$transaction(async (tx): Promise<WriteOutcome> => {
@@ -56,7 +56,7 @@ async function runServiceWrite(
                 select: { status: true },
             });
             if (!clinic) return { error: "Registro não encontrado", code: "NOT_FOUND" };
-            if (!clinic.status) return { error: CLINIC_INACTIVE_MESSAGE, code: "CLINIC_INACTIVE" };
+            if (requireActiveClinic && !clinic.status) return { error: CLINIC_INACTIVE_MESSAGE, code: "CLINIC_INACTIVE" };
             return work(tx);
         });
 
@@ -110,7 +110,7 @@ export async function createDoctorService(input: CreateDoctorServiceInput): Prom
             targetId: service.id,
         });
         return { id: service.id };
-    });
+    }, { requireActiveClinic: false });
 }
 
 export async function updateDoctorService(input: UpdateDoctorServiceInput): Promise<DoctorServiceResult> {

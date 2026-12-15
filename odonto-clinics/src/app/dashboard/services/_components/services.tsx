@@ -11,7 +11,10 @@ import { formatCurrency } from '@/utils/formatCurrency';
 import { deleteService } from '../_actions/delete-service';
 import { useToast } from '@/components/toast-provider';
 
-type ServiceWithProfessional = Service & { professional: Professional | null };
+type ServiceWithProfessional = Service & {
+    professional: Professional | null;
+    doctorAccount: { name: string } | null;
+};
 
 interface ServicesProps {
     services: ServiceWithProfessional[];
@@ -83,7 +86,11 @@ export function Services({ services, professionals }: ServicesProps) {
                                         {service.professional && (
                                             <span className='text-xs text-gray-500'>Dr(a). {service.professional.name}</span>
                                         )}
+                                        {service.doctorAccount && (
+                                            <span className='text-xs text-gray-500'>Dr(a). {service.doctorAccount.name} · somente leitura</span>
+                                        )}
                                     </div>
+                                    {!service.doctorAccount && (
                                     <div className='flex gap-2'>
                                         <Button className='bg-gray-600 text-white' size='icon' onClick={() => handleEditService(service)}>
                                             <PencilIcon className='w-4 h-4' />
@@ -101,6 +108,7 @@ export function Services({ services, professionals }: ServicesProps) {
                                             )}
                                         </Button>
                                     </div>
+                                    )}
                                 </article>
                             ))}
                         </section>

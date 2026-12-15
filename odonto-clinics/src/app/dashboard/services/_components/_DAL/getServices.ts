@@ -11,10 +11,10 @@ export async function getServices({ userId }: { userId: string }) {
             where: {
                 userId: ownerId,
                 status: true,
-                doctorAccountId: null
             },
             include: {
                 professional: true,
+                doctorAccount: { select: { name: true } },
             }
         })
 
