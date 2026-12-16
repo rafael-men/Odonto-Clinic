@@ -18,7 +18,7 @@ Plataforma SaaS para gerenciamento de clinicas odontologicas. A clinica cadastra
 - **Docker**
 
 ## Arquitetura do Sistema 
----
+
 
 <img width="7812" height="4492" alt="rafael-men-Odonto-Clinic-diagram" src="https://github.com/user-attachments/assets/004f4bc8-94d7-493c-b3e9-d6fb83d1019c" />
 
