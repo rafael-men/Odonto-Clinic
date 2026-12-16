@@ -20,7 +20,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     return null;
                 }
 
-                const email = String(credentials.email).trim().toLowerCase();
+                const email = String(
+                    
+                ).trim().toLowerCase();
                 const ip = await getClientIp();
 
                 const blocked = await enforceRateLimit([

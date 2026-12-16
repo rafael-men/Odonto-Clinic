@@ -11,22 +11,21 @@ import { updateService } from "../_actions/updateService";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/components/toast-provider";
-import { Professional } from "@/generated/prisma/client";
+
 
 interface DialogServProps {
     onSuccess?: () => void;
     serviceId?: string | null;
-    professionals: Professional[];
+
     initialValues?: {
         name: string;
         price: string;
         hours: string;
         minutes: string;
-        professionalId?: string;
     };
 }
 
-export function DialogServ({ onSuccess, serviceId, professionals, initialValues }: DialogServProps) {
+export function DialogServ({ onSuccess, serviceId, initialValues }: DialogServProps) {
     const form = useDialogServForm({ initialValues });
     const { addToast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
@@ -47,14 +46,12 @@ export function DialogServ({ onSuccess, serviceId, professionals, initialValues 
                     name: values.name,
                     price: priceinCents,
                     duration: totalDur,
-                    professionalId: values.professionalId || undefined,
                 });
             } else {
                 response = await createService({
                     name: values.name,
                     price: priceinCents,
                     duration: totalDur,
-                    professionalId: values.professionalId || undefined,
                 });
             }
 
@@ -117,30 +114,6 @@ export function DialogServ({ onSuccess, serviceId, professionals, initialValues 
                                 <FormLabel className="font-semibold">Valor do Serviço</FormLabel>
                                 <FormControl>
                                     <Input placeholder="Ex: 120,00" {...field} onChange={ChangeCurrency} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-
-                    <FormField
-                        control={form.control}
-                        name="professionalId"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel className="font-semibold">Profissional Responsável</FormLabel>
-                                <FormControl>
-                                    <select
-                                        {...field}
-                                        className="w-full border rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                    >
-                                        <option value="">Nenhum profissional</option>
-                                        {professionals.map((p) => (
-                                            <option key={p.id} value={p.id}>
-                                                {p.name} — {p.crm}
-                                            </option>
-                                        ))}
-                                    </select>
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>

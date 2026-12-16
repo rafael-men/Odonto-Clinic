@@ -7,16 +7,17 @@ import { CalendarCheck, Clock, CreditCard, Building2, LogOut, XCircle, Home } fr
 import { logoutPatient } from "../_actions/auth";
 import Link from "next/link";
 import { CancelButton } from "./_components/cancel-button";
+import { VerifyEmailNotice } from "./_components/verify-email-notice";
 
 export default async function PatientConsultasPage() {
     const patient = await getPatientSession();
     if (!patient) redirect('/paciente/login');
 
-    const appointments = await prisma.appointments.findMany({
+    const appointments = patient.emailVerified ? await prisma.appointments.findMany({
         where: { email: patient.email },
         include: { service: true, user: true },
         orderBy: { AppointmentDate: 'desc' },
-    });
+    }) : [];
 
     const now = new Date();
 
@@ -59,6 +60,8 @@ export default async function PatientConsultasPage() {
             </div>
 
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+                {!patient.emailVerified && <VerifyEmailNotice email={patient.email} />}
+                {patient.emailVerified && (<>
                 <section>
                     <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <CalendarCheck className="w-5 h-5 text-emerald-500" />
@@ -113,6 +116,7 @@ export default async function PatientConsultasPage() {
                         </div>
                     </section>
                 )}
+                </>)}
             </div>
         </div>
     );

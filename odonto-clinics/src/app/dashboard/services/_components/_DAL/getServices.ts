@@ -13,7 +13,6 @@ export async function getServices({ userId }: { userId: string }) {
                 status: true,
             },
             include: {
-                professional: true,
                 doctorAccount: { select: { name: true } },
             }
         })

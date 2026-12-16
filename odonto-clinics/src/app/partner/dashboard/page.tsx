@@ -49,7 +49,8 @@ export default async function PartnerDashboardPage() {
         patientPhone: appointment.phone,
         patientEmail: appointment.email,
         serviceName: appointment.service?.name ?? "",
-        statusLabel: appointment.status === "cancelled" ? "Cancelada" : undefined,
+        durationMinutes: appointment.service?.duration ?? 0,
+        cancelled: appointment.status === "cancelled",
     }));
 
     return (
@@ -70,8 +71,8 @@ export default async function PartnerDashboardPage() {
             <DoctorServicesPanel services={serviceItems} />
 
             <section className="space-y-3">
-                <h2 className="text-lg font-semibold">Minhas consultas</h2>
-                <DoctorAppointmentsList rows={rows} />
+                <h2 className="text-lg font-semibold">Agenda</h2>
+                <DoctorAppointmentsList rows={rows} clinicTimes={clinicTimes} />
             </section>
         </main>
     );

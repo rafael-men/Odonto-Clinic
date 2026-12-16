@@ -6,26 +6,24 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { PencilIcon, Plus, X, Loader2 } from 'lucide-react';
 import { DialogServ } from './dialogServ';
-import { Professional, Service } from '@/generated/prisma/client';
+import { Service } from '@/generated/prisma/client';
 import { formatCurrency } from '@/utils/formatCurrency';
 import { deleteService } from '../_actions/delete-service';
 import { useToast } from '@/components/toast-provider';
 
-type ServiceWithProfessional = Service & {
-    professional: Professional | null;
+type ServiceWithDoctor = Service & {
     doctorAccount: { name: string } | null;
 };
 
 interface ServicesProps {
-    services: ServiceWithProfessional[];
-    professionals: Professional[];
+    services: ServiceWithDoctor[];
 }
 
-export function Services({ services, professionals }: ServicesProps) {
+export function Services({ services }: ServicesProps) {
     const { addToast } = useToast();
     const [dialogOpen, setDialogOpen] = useState(false);
     const [deletingId, setDeletingId] = useState<string | null>(null);
-    const [editService, setEditService] = useState<ServiceWithProfessional | null>(null);
+    const [editService, setEditService] = useState<ServiceWithDoctor | null>(null);
 
     async function handleDelete(serviceId: string) {
         setDeletingId(serviceId);
@@ -43,7 +41,7 @@ export function Services({ services, professionals }: ServicesProps) {
         }
     }
 
-    function handleEditService(service: ServiceWithProfessional) {
+    function handleEditService(service: ServiceWithDoctor) {
         setEditService(service);
         setDialogOpen(true);
     }
@@ -61,14 +59,12 @@ export function Services({ services, professionals }: ServicesProps) {
                         </DialogTrigger>
                         <DialogContent>
                             <DialogServ
-                                professionals={professionals}
                                 serviceId={editService?.id}
                                 initialValues={editService ? {
                                     name: editService.name,
                                     price: (editService.price / 100).toFixed(2).replace('.', ','),
                                     hours: Math.floor(editService.duration / 60).toString(),
                                     minutes: (editService.duration % 60).toString(),
-                                    professionalId: editService.professionalId ?? '',
                                 } : undefined}
                             />
                         </DialogContent>
@@ -83,9 +79,6 @@ export function Services({ services, professionals }: ServicesProps) {
                                     <div className='flex flex-col gap-0.5'>
                                         <span className='font-medium'>{service.name}</span>
                                         <span className='text-sm font-semibold text-blue-600'>{formatCurrency(service.price / 100)}</span>
-                                        {service.professional && (
-                                            <span className='text-xs text-gray-500'>Dr(a). {service.professional.name}</span>
-                                        )}
                                         {service.doctorAccount && (
                                             <span className='text-xs text-gray-500'>Dr(a). {service.doctorAccount.name} · somente leitura</span>
                                         )}

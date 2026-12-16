@@ -43,7 +43,7 @@ describe("getDoctorAppointments", () => {
         expect(Object.keys(select).sort()).toEqual(
             ["AppointmentDate", "email", "id", "name", "phone", "service", "status", "time"],
         );
-        expect(select.service).toEqual({ select: { name: true } });
+        expect(select.service).toEqual({ select: { name: true, duration: true } });
     });
 });
 

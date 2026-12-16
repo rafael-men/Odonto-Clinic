@@ -9,7 +9,7 @@ import {
     SheetTrigger
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { CalendarCheck2, ChevronLeft, ChevronRight, Folder, List, PersonStanding, Settings, Stethoscope, Users } from "lucide-react";
+import { CalendarCheck2, ChevronLeft, ChevronRight, Folder, List, PersonStanding, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import Logo from '../../../../public/icon.png';
@@ -63,8 +63,6 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
 
                         <SidebarNav href="/dashboard/medicos" label="Médicos" pathname={pathname} collapsed={Collapsed} icon={<Users className="w-6 h-6" />} />
 
-                        <SidebarNav href="/dashboard/profissionais" label="Profissionais" pathname={pathname} collapsed={Collapsed}
-                            icon={<Stethoscope className="w-6 h-6" />} />
 
                         <SidebarNav href="/dashboard/profile" label="Perfil" pathname={pathname} collapsed={Collapsed}
                             icon={<PersonStanding className="w-6 h-6" />} />
@@ -88,8 +86,6 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
 
                             <SidebarNav href="/dashboard/medicos" label="Médicos" pathname={pathname} collapsed={Collapsed} icon={<Users className="w-6 h-6" />} />
 
-                            <SidebarNav href="/dashboard/profissionais" label="Profissionais" pathname={pathname} collapsed={Collapsed}
-                                icon={<Stethoscope className="w-6 h-6" />} />
 
                             <span className="text-sm text-gray-800 font-medium ">
                                 Configurações
@@ -137,8 +133,6 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
 
                                 <SidebarNav href="/dashboard/medicos" label="Médicos" pathname={pathname} collapsed={Collapsed} icon={<Users className="w-6 h-6" />} />
 
-                                <SidebarNav href="/dashboard/profissionais" label="Profissionais" pathname={pathname} collapsed={Collapsed}
-                                    icon={<Stethoscope className="w-5 h-6" />} />
 
                                 <SidebarNav href="/dashboard/profile" label="Perfil" pathname={pathname} collapsed={Collapsed}
                                     icon={<Settings className="w-5 h-6" />} />

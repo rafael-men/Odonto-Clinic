@@ -63,11 +63,11 @@ export async function GET(request: NextRequest) {
       // verificação perde o acesso, e só o dono do e-mail no Google continua entrando.
       patient = await prisma.patient.update({
         where: { id: byEmail.id },
-        data: { googleId: claims.sub, password: null },
+        data: { googleId: claims.sub, password: null, emailVerified: new Date() },
       });
     } else {
       patient = await prisma.patient.create({
-        data: { name, email, googleId: claims.sub, password: null },
+        data: { name, email, googleId: claims.sub, password: null, emailVerified: new Date() },
       });
     }
   }

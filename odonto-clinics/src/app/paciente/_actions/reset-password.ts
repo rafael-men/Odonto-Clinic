@@ -3,19 +3,8 @@
 import prisma from "@/lib/prisma";
 import { sendPasswordResetEmail } from "@/lib/email";
 import bcrypt from "bcryptjs";
-import { createHash } from "crypto";
+import { generateToken, hashToken } from "@/lib/patient-verification";
 import { enforceRateLimit, getClientIp, tooManyAttemptsMessage } from "@/lib/rate-limit";
-
-function generateToken(): string {
-    const array = new Uint8Array(32);
-    globalThis.crypto.getRandomValues(array);
-    return Array.from(array, (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-// Só o hash do token fica no banco. 
-function hashToken(token: string): string {
-    return createHash("sha256").update(token).digest("hex");
-}
 
 export async function requestPasswordReset(email: string) {
     const ip = await getClientIp();
@@ -81,7 +70,7 @@ export async function resetPassword(token: string, newPassword: string) {
 
         await prisma.patient.update({
             where: { email: record.email },
-            data: { password: hashed },
+            data: { password: hashed, emailVerified: new Date() },
         });
         await prisma.passwordResetToken.delete({ where: { token: tokenHash } });
 
