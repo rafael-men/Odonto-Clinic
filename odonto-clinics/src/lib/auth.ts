@@ -20,7 +20,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     return null;
                 }
 
-                const email = String(credentials.email).trim().toLowerCase();
+                const email = String(
+                    
+                ).trim().toLowerCase();
                 const ip = await getClientIp();
 
                 const blocked = await enforceRateLimit([
@@ -71,6 +73,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             user.id = created.id;
         } else {
         
+            
             const data: { password?: null; emailVerified?: Date } = {};
             if (existing.password) data.password = null;
             if (!existing.emailVerified) data.emailVerified = new Date();

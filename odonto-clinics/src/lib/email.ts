@@ -221,3 +221,37 @@ export async function sendPasswordResetEmail(email: string, name: string, token:
 
     return sendEmail(email, 'Redefinir senha — OdontoClinic', html);
 }
+
+export async function sendPatientVerificationEmail(email: string, name: string, token: string): Promise<boolean> {
+    const verifyUrl = `${process.env.NEXT_PUBLIC_URL}/paciente/verificar-email?token=${encodeURIComponent(token)}`;
+    const safeName = escapeHtml(name);
+
+    const html = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f8fafc; border-radius: 16px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #2563eb, #0891b2); padding: 32px 24px; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 24px;">Confirme seu e-mail</h1>
+            <p style="color: #bfdbfe; margin: 8px 0 0; font-size: 14px;">Falta só um passo para acompanhar suas consultas</p>
+        </div>
+        <div style="padding: 32px 24px;">
+            <p style="color: #334155; font-size: 16px; margin: 0 0 24px;">
+                Olá, <strong>${safeName}</strong>! Clique no botão abaixo para confirmar este e-mail. O link expira em <strong>24 horas</strong>.
+            </p>
+            <div style="text-align: center; margin-bottom: 24px;">
+                <a href="${verifyUrl}" style="display: inline-block; background: linear-gradient(135deg, #2563eb, #0891b2); color: white; text-decoration: none; padding: 14px 40px; border-radius: 9999px; font-weight: 600; font-size: 15px;">
+                    Confirmar meu e-mail
+                </a>
+            </div>
+            <p style="color: #64748b; font-size: 13px; margin: 0;">
+                Se você não criou uma conta na OdontoClinic, ignore este e-mail.
+            </p>
+        </div>
+        <div style="background: #1e293b; padding: 20px 24px; text-align: center;">
+            <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                OdontoClinic — Cuidando do seu sorriso
+            </p>
+        </div>
+    </div>
+    `;
+
+    return sendEmail(email, 'Confirme seu e-mail — OdontoClinic', html);
+}

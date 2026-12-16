@@ -12,6 +12,7 @@ import {
     patientFingerprint,
     readPatientCookieValue,
 } from "@/lib/patient-session";
+import { issuePatientVerification } from "@/lib/patient-verification";
 
 type PatientAuthRecord = {
     id: string;
@@ -40,7 +41,8 @@ export async function registerPatient(data: {
     ]);
     if (blocked) return { error: tooManyAttemptsMessage(blocked.retryAfterSeconds) };
 
-    const existing = await prisma.patient.findUnique({ where: { email: data.email } });
+    const email = data.email.trim().toLowerCase();
+    const existing = await prisma.patient.findUnique({ where: { email } });
     if (existing) {
         return {
             error: "Não foi possível concluir o cadastro. Se você possui conta, faça o login"
@@ -49,10 +51,13 @@ export async function registerPatient(data: {
 
     const hashed = await bcrypt.hash(data.password, 10);
     const patient = await prisma.patient.create({
-        data: { name: data.name, email: data.email, phone: data.phone, password: hashed },
+        data: { name: data.name, email, phone: data.phone, password: hashed },
     });
 
     await setPatientSession(patient);
+    void issuePatientVerification(patient.email, patient.name).catch(() => {
+        console.error("Falha ao enviar e-mail de confirmação do paciente");
+    });
 
     return { success: true };
 }
@@ -67,7 +72,7 @@ export async function loginPatient(data: { email: string; password: string }) {
     ]);
     if (blocked) return { error: tooManyAttemptsMessage(blocked.retryAfterSeconds) };
 
-    const patient = await prisma.patient.findUnique({ where: { email: data.email } });
+    const patient = await prisma.patient.findUnique({ where: { email } });
 
     //conta criada só com Google não tem senha.
     if (!patient || !patient.password) return { error: "Email ou senha inválidos." };
@@ -97,7 +102,7 @@ export async function getPatientSession() {
 
     const patient = await prisma.patient.findUnique({
         where: { id: session.id },
-        select: { id: true, name: true, email: true, phone: true, password: true, googleId: true },
+        select: { id: true, name: true, email: true, phone: true, password: true, googleId: true, emailVerified: true },
     });
 
     // password e googleId só entram na comparação.
@@ -108,5 +113,6 @@ export async function getPatientSession() {
         name: patient.name,
         email: patient.email,
         phone: patient.phone,
+        emailVerified: patient.emailVerified !== null,
     };
 }

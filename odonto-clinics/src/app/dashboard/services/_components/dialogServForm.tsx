@@ -9,7 +9,6 @@ const dialogServFormSchema = z.object({
     price: z.string().min(1, 'O preço é obrigatório'),
     hours: z.string(),
     minutes: z.string(),
-    professionalId: z.string().optional(),
 });
 
 export interface DialogServFormProps {
@@ -18,7 +17,6 @@ export interface DialogServFormProps {
         price: string;
         hours: string;
         minutes: string;
-        professionalId?: string;
     }
 }
 
@@ -32,7 +30,6 @@ export function useDialogServForm({ initialValues }: DialogServFormProps) {
             price: '',
             hours: '',
             minutes: '',
-            professionalId: '',
         }
     })
 }

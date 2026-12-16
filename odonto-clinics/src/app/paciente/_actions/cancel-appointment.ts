@@ -15,6 +15,10 @@ export async function cancelAppointment(appointmentId: string) {
         return { error: "Você precisa estar logado." };
     }
 
+    if (!patient.emailVerified) {
+        return { error: "Confirme seu e-mail antes de cancelar consultas." };
+    }
+
     const appointment = await prisma.appointments.findFirst({
         where: { id: appointmentId, email: patient.email },
         include: { service: true, user: true },

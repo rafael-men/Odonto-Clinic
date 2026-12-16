@@ -18,7 +18,7 @@ export async function getDoctorAppointments() {
             phone: true,
             email: true,
             status: true,
-            service: { select: { name: true } },
+            service: { select: { name: true, duration: true } },
         },
     });
 }

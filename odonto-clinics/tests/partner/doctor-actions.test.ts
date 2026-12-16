@@ -250,18 +250,28 @@ describe("createDoctorService", () => {
         expect(db.doctorAuditLog.create).not.toHaveBeenCalled();
     });
 
-    it("retorna CLINIC_INACTIVE quando a clínica está inativa", async () => {
+    it("cria serviço mesmo com a clínica inativa, pois o agendamento não bloqueia a criação", async () => {
         clinic.status = false;
 
         await expect(createDoctorService({ name: "Limpeza", price: 150, duration: 30 })).resolves.toEqual({
-            error: CLINIC_INACTIVE_SERVICE,
-            code: "CLINIC_INACTIVE",
+            data: { id: expect.any(String) },
         });
-        expect(db.service.create).not.toHaveBeenCalled();
+        expect(services).toHaveLength(1);
+        expect(auditActions()).toEqual(["SERVICE_CREATED"]);
     });
 });
 
 describe("updateDoctorService", () => {
+    it("retorna CLINIC_INACTIVE e não altera o serviço quando a clínica está inativa", async () => {
+        const row = seedService();
+        clinic.status = false;
+
+        await expect(
+            updateDoctorService({ serviceId: row.id, name: "Limpeza completa", price: 200, duration: 60 }),
+        ).resolves.toEqual({ error: CLINIC_INACTIVE_SERVICE, code: "CLINIC_INACTIVE" });
+        expect(row.name).toBe("Limpeza");
+    });
+
     it("atualiza serviço do próprio médico e grava SERVICE_UPDATED", async () => {
         const row = seedService();
 
